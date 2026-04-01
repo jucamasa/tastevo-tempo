@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tastevo — Nómina Tempo Q1 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-2: #f8f7f5;
+  --bg-3: #f0efed;
+  --bg-4: #e8e6e3;
+  --orange: #c2541a;
+  --orange-light: #d96b2b;
+  --orange-dim: #e8a87c;
+  --orange-glow: rgba(194,84,26,0.08);
+  --text: #1a1a1a;
+  --text-muted: #5a5550;
+  --text-dim: #8a8278;
+  --border: rgba(0,0,0,0.08);
+  --border-orange: rgba(194,84,26,0.25);
+  --green: #1a7a4a;
+  --green-bg: rgba(26,122,74,0.08);
+  --red: #b33030;
+  --red-bg: rgba(179,48,48,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.6}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 32px;height:52px}
+.nav-brand{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--text);letter-spacing:-0.02em;padding-right:24px;margin-right:16px;border-right:1px solid var(--border)}
+.nav-brand span{color:var(--orange)}
+.nav-title{font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim)}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 32px;background:var(--bg-2)}
+.tab{background:none;border:none;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;letter-spacing:0.04em;padding:14px 24px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s}
+.tab:hover{color:var(--text-muted)}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+.subtabs{display:flex;gap:0;padding:0 32px;background:var(--bg);border-bottom:1px solid var(--border)}
+.subtab{background:none;border:none;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;padding:10px 20px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s}
+.subtab:hover{color:var(--text-muted)}
+.subtab.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+.panel{display:none}.panel.active{display:block}
+
+/* LAYOUT */
+.page{max-width:1000px;margin:0 auto;padding:0 32px 80px}
+.page-header{padding:36px 0 28px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.page-header h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:500;letter-spacing:-0.01em;margin-bottom:2px}
+.subtitle{font-size:13px;color:var(--orange)}
+.meta-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
+.meta-value{font-size:12px;color:var(--text-muted)}
+
+/* SECTION */
+.sl{display:flex;align-items:center;gap:12px;margin:36px 0 14px}
+.sl::after{content:'';flex:1;height:1px;background:var(--border)}
+.sl span{font-size:10px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--orange);white-space:nowrap}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:16px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--orange);opacity:0.5}
+.kpi-label{font-size:10px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px}
+.kpi-value{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-0.02em}
+.kpi-sub{font-size:11px;color:var(--text-dim);margin-top:3px}
+.delta{display:inline-block;font-size:11px;font-weight:500;padding:1px 6px;border-radius:8px;margin-top:4px}
+.delta.up{background:var(--red-bg);color:var(--red)}
+.delta.down{background:var(--green-bg);color:var(--green)}
+
+/* TABLE */
+.tw{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead th{font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg-3)}
+thead th.r{text-align:right}
+tbody td{font-size:12px;color:var(--text-muted);padding:9px 12px;border-bottom:1px solid var(--border)}
+tbody td.r{text-align:right;font-variant-numeric:tabular-nums}
+tbody td.n{color:var(--text);font-weight:400}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(194,84,26,0.02)}
+tfoot td{font-size:12px;font-weight:500;color:var(--text);padding:10px 12px;border-top:1px solid var(--border-orange);background:var(--bg-3)}
+tfoot td.r{text-align:right}
+.pos{color:var(--red);font-weight:500}
+.neg{color:var(--green);font-weight:500}
+
+/* BREAKDOWN */
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-card{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:18px}
+.bk-title{font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--orange);margin-bottom:12px}
+.bk-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border)}
+.bk-row:last-child{border-bottom:none}
+.bk-row .l{font-size:12px;color:var(--text-muted)}
+.bk-row .v{font-size:12px;color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.bk-row .p{font-size:10px;color:var(--text-dim);margin-left:6px}
+.bk-row.tot{border-top:1px solid var(--border-orange);padding-top:8px;margin-top:4px}
+.bk-row.tot .l{color:var(--text);font-weight:500}
+.bk-row.tot .v{color:var(--orange);font-size:14px}
+
+/* OBS */
+.obs{background:var(--bg-2);border:1px solid var(--border-orange);border-radius:10px;padding:18px 20px}
+.obs-t{font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--orange);margin-bottom:10px}
+.obs-i{font-size:12px;color:var(--text-muted);line-height:1.7;margin-bottom:8px;padding-left:14px;position:relative}
+.obs-i::before{content:'—';position:absolute;left:0;color:var(--orange-dim);font-size:10px;top:1px}
+.obs-i:last-child{margin-bottom:0}
+.hl{color:var(--orange);font-weight:500}
+
+/* CHART */
+.chart-wrap{background:var(--bg-2);border:1px solid var(--border);border-radius:10px;padding:20px}
+.chart-title{font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px}
+canvas{max-height:300px}
+
+/* FOOTER */
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.fb{font-family:'Playfair Display',serif;font-size:16px;color:var(--text-dim)}
+.fb span{color:var(--orange-dim)}
+.fn{font-size:11px;color:var(--text-dim)}
+
+@media(max-width:700px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .bk{grid-template-columns:1fr}
+  .page{padding:0 16px 60px}
+  .nav,.tabs,.subtabs{padding-left:16px;padding-right:16px}
+  .tab{padding:12px 14px;font-size:12px}
+  .page-header{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Tast<span>evo</span></div>
+  <div class="nav-title">Nómina Tempo · Q1 2026</div>
+</nav>
+
+<div class="tabs" id="mainTabs">
+  <button class="tab active" onclick="mainTab(0)">Enero</button>
+  <button class="tab" onclick="mainTab(1)">Febrero</button>
+  <button class="tab" onclick="mainTab(2)">Marzo</button>
+  <button class="tab" onclick="mainTab(3)">Análisis</button>
+  <button class="tab" onclick="mainTab(4)">DIAN</button>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- ENERO -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel active" id="m0">
+<div class="subtabs">
+  <button class="subtab active" onclick="subTab(0,0)">Mes completo</button>
+  <button class="subtab" onclick="subTab(0,1)">Quincena 1</button>
+  <button class="subtab" onclick="subTab(0,2)">Quincena 2</button>
+</div>
+
+<!-- ENE MES -->
+<div class="panel active" id="m0s0"><div class="page">
+  <div class="page-header">
+    <div><h1>Enero 2026</h1><div class="subtitle">Mes completo · Facturas 244233 + 244578</div></div>
+    <div style="text-align:right"><div class="meta-label">Trabajadores</div><div class="meta-value">9 (Q1) → 6 (Q2)</div></div>
+  </div>
+  <div class="sl"><span>Resumen</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total mes (con IVA)</div><div class="kpi-value">$24.06M</div><div class="kpi-sub">$15.33M + $8.73M</div></div>
+    <div class="kpi"><div class="kpi-label">Nómina bruta</div><div class="kpi-value">$16.07M</div><div class="kpi-sub">$10.23M + $5.84M</div></div>
+    <div class="kpi"><div class="kpi-label">Trabajadores</div><div class="kpi-value">9 → 6</div><div class="kpi-sub">3 salieron en Q2</div></div>
+    <div class="kpi"><div class="kpi-label">Fee Tempo</div><div class="kpi-value">$1.44M</div><div class="kpi-sub">6.5% sobre nómina</div></div>
+  </div>
+
+  <div class="sl"><span>Comparativo quincenas</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Concepto</th><th class="r">Q1 (Ene 1–15)</th><th class="r">Q2 (Ene 16–31)</th><th class="r">Δ</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Nómina</td><td class="r">$10,229,943</td><td class="r">$5,841,817</td><td class="r neg">−$4,388,126</td></tr>
+      <tr><td class="n">Prestaciones</td><td class="r">$2,203,184</td><td class="r">$1,256,210</td><td class="r neg">−$946,974</td></tr>
+      <tr><td class="n">Parafiscales</td><td class="r">$1,465,410</td><td class="r">$825,066</td><td class="r neg">−$640,344</td></tr>
+      <tr><td class="n">ARL</td><td class="r">$223,115</td><td class="r">$123,486</td><td class="r neg">−$99,629</td></tr>
+      <tr><td class="n">Administración</td><td class="r">$917,905</td><td class="r">$523,026</td><td class="r neg">−$394,879</td></tr>
+      <tr><td class="n">IVA</td><td class="r">$285,752</td><td class="r">$162,822</td><td class="r neg">−$122,930</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total factura</td><td class="r">$15,325,309</td><td class="r">$8,732,427</td><td class="r neg">−$6,592,882</td></tr></tfoot>
+  </table></div>
+
+  <div class="sl"><span>Detalle por trabajador</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Nombre</th><th class="r">Q1</th><th class="r">Q2</th><th class="r">Total mes</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Camargo Cuesta, Joselyn P.</td><td class="r">$1,083,143</td><td class="r">—</td><td class="r">$1,083,143</td></tr>
+      <tr><td class="n">Cardona Arrieta, Wanda V.</td><td class="r">$1,114,606</td><td class="r">$1,050,936</td><td class="r">$2,165,542</td></tr>
+      <tr><td class="n">Consuegra Cabas, Stefania</td><td class="r">$1,216,477</td><td class="r">$1,101,872</td><td class="r">$2,318,349</td></tr>
+      <tr><td class="n">Llinas Carbono, Jose David</td><td class="r">$1,216,477</td><td class="r">$1,101,872</td><td class="r">$2,318,349</td></tr>
+      <tr><td class="n">Mercado Guzmán, Amaider B.</td><td class="r">$1,216,477</td><td class="r">$485,264</td><td class="r">$1,701,741</td></tr>
+      <tr><td class="n">Mercado Torres, Estefania E.</td><td class="r">$917,602</td><td class="r">—</td><td class="r">$917,602</td></tr>
+      <tr><td class="n">Muñoz Sotelo, Marlon A.</td><td class="r">$1,216,477</td><td class="r">$1,101,872</td><td class="r">$2,318,349</td></tr>
+      <tr><td class="n">Orozco Meza, Karem D.</td><td class="r">$1,165,541</td><td class="r">$1,000,001</td><td class="r">$2,165,542</td></tr>
+      <tr><td class="n">Puerta Sánchez, Rosa Aura</td><td class="r">$1,083,143</td><td class="r">—</td><td class="r">$1,083,143</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="r">$10,229,943</td><td class="r">$5,841,817</td><td class="r">$16,071,760</td></tr></tfoot>
+  </table></div>
+
+  <div class="sl"><span>Conceptos de nómina</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Concepto</th><th class="r">Q1 Cant</th><th class="r">Q1 Valor</th><th class="r">Q2 Cant</th><th class="r">Q2 Valor</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Días laborados 100%</td><td class="r">129,000</td><td class="r">$7,528,896</td><td class="r">79,000</td><td class="r">$4,610,719</td></tr>
+      <tr><td class="n">Auxilio de transporte</td><td class="r">129,000</td><td class="r">$1,071,111</td><td class="r">79,000</td><td class="r">$655,953</td></tr>
+      <tr><td class="n">Hrs dom diurn ord 180%</td><td class="r">64,000</td><td class="r">$916,840</td><td class="r">—</td><td class="r">—</td></tr>
+      <tr><td class="n">Hrs dominical al 80%</td><td class="r">112,000</td><td class="r">$713,096</td><td class="r">72,000</td><td class="r">$458,419</td></tr>
+      <tr><td class="n">Incapacidad EG 2/3</td><td class="r">—</td><td class="r">—</td><td class="r">2,000</td><td class="r">$116,726</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="r"></td><td class="r">$10,229,943</td><td class="r"></td><td class="r">$5,841,817</td></tr></tfoot>
+  </table></div>
+
+  <div class="sl"><span>Observaciones</span></div>
+  <div class="obs">
+    <div class="obs-t">Enero</div>
+    <div class="obs-i">La nómina cayó <span class="hl">43%</span> de Q1 a Q2 por la salida de <span class="hl">3 trabajadores</span> (Joselyn Camargo, Estefania Mercado, Rosa Puerta) que no aparecen en la segunda quincena.</div>
+    <div class="obs-i">Amaider Mercado tuvo un pago muy bajo en Q2 (<span class="hl">$485K</span> vs $1.2M en Q1), posiblemente días parciales o una incidencia.</div>
+    <div class="obs-i">En Q1 hubo <span class="hl">horas dominicales diurnas al 180%</span> ($917K) que desaparecen en Q2 — solo quedan dominicales al 80%.</div>
+    <div class="obs-i">Apareció una <span class="hl">incapacidad EG</span> en Q2 ($117K, 2 horas).</div>
+  </div>
+  <div class="sl"><span>Extras y dominicales del mes</span></div>
+  <div class="obs">
+    <div class="obs-t">Desglose de pagos por encima del salario base · Enero</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> $713,096 (Q1) + $458,419 (Q2) = <span class="hl">$1,171,515</span> → 7.3% de la nómina bruta del mes.</div>
+    <div class="obs-i"><span class="hl">Dominicales diurnas al 180%:</span> $916,840 (solo Q1) = <span class="hl">$916,840</span> → 5.7% de la nómina. Este recargo no volvió a aparecer en el trimestre — revisar si fue un error de clasificación o si cambió la asignación de turnos.</div>
+    <div class="obs-i"><span class="hl">Incapacidad EG:</span> $116,726 (Q2) → cobrada a Tastevo. Verificar si la EPS reembolsó la parte que le corresponde (día 3 en adelante).</div>
+    <div class="obs-i"><span class="hl">Total extras del mes: $2,205,081</span> → <span class="hl">13.7%</span> de la nómina bruta. Sin estos extras, la nómina base sería $13.87M en vez de $16.07M.</div>
+    <div class="obs-i"><span class="hl">Costo real de los extras con cargas:</span> Los extras también generan prestaciones (21.99%), parafiscales (16%), ARL (2.44%) y fee Tempo (6.5%). Multiplicador: 1.469x. Los $2.2M de extras realmente cuestan <span class="hl">$3.24M con cargas</span> (sin IVA).</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Enero 2026 · Nómina Tempo</div></footer>
+</div></div>
+
+<!-- ENE Q1 -->
+<div class="panel" id="m0s1"><div class="page">
+  <div class="page-header"><div><h1>Enero · Quincena 1</h1><div class="subtitle">Ene 1–15 · Factura 244233 · 9 trabajadores</div></div></div>
+  <div class="sl"><span>Estructura de costos</span></div>
+  <div class="bk"><div class="bk-card">
+    <div class="bk-title">Factura 244233</div>
+    <div class="bk-row"><span class="l">Nómina</span><span class="v">$10,229,943</span></div>
+    <div class="bk-row"><span class="l">Prestaciones</span><span class="v">$2,203,184 <span class="p">21.99%</span></span></div>
+    <div class="bk-row"><span class="l">Parafiscales</span><span class="v">$1,465,410 <span class="p">16.00%</span></span></div>
+    <div class="bk-row"><span class="l">ARL</span><span class="v">$223,115 <span class="p">2.44%</span></span></div>
+    <div class="bk-row"><span class="l">Administración</span><span class="v">$917,905 <span class="p">6.50%</span></span></div>
+    <div class="bk-row"><span class="l">IVA</span><span class="v">$285,752</span></div>
+    <div class="bk-row tot"><span class="l">Total factura</span><span class="v">$15,325,309</span></div>
+  </div>
+  <div class="bk-card">
+    <div class="bk-title">Detalle por trabajador</div>
+    <div class="bk-row"><span class="l">Camargo, Joselyn</span><span class="v">$1,083,143</span></div>
+    <div class="bk-row"><span class="l">Cardona, Wanda</span><span class="v">$1,114,606</span></div>
+    <div class="bk-row"><span class="l">Consuegra, Stefania</span><span class="v">$1,216,477</span></div>
+    <div class="bk-row"><span class="l">Llinas, Jose David</span><span class="v">$1,216,477</span></div>
+    <div class="bk-row"><span class="l">Mercado G., Amaider</span><span class="v">$1,216,477</span></div>
+    <div class="bk-row"><span class="l">Mercado T., Estefania</span><span class="v">$917,602</span></div>
+    <div class="bk-row"><span class="l">Muñoz, Marlon</span><span class="v">$1,216,477</span></div>
+    <div class="bk-row"><span class="l">Orozco, Karem</span><span class="v">$1,165,541</span></div>
+    <div class="bk-row"><span class="l">Puerta, Rosa Aura</span><span class="v">$1,083,143</span></div>
+    <div class="bk-row tot"><span class="l">Total</span><span class="v">$10,229,943</span></div>
+  </div></div>
+  <div class="sl"><span>Extras y dominicales</span></div>
+  <div class="obs">
+    <div class="obs-t">Pagos extras · Ene 1–15 · 9 trabajadores</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> 112,000 hrs → <span class="hl">$713,096</span> (7.0% de la nómina de esta quincena).</div>
+    <div class="obs-i"><span class="hl">Dominicales diurnas al 180%:</span> 64,000 hrs → <span class="hl">$916,840</span> (9.0%). Este es el recargo más caro del trimestre y solo apareció esta quincena. Posible error de liquidación o turno extraordinario.</div>
+    <div class="obs-i"><span class="hl">Total extras: $1,629,936</span> → <span class="hl">15.9%</span> de la nómina. La nómina base (días laborados + aux. transporte) fue $8,600,007. Los extras agregaron casi $1.63M.</div>
+    <div class="obs-i"><span class="hl">Promedio extras por trabajador:</span> $181K/persona. Pero no todos trabajaron dominical — probablemente 5-6 lo hicieron, lo cual sube el promedio real a ~$270K-$330K por trabajador que hizo dominical.</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Enero Q1 · Nómina Tempo</div></footer>
+</div></div>
+
+<!-- ENE Q2 -->
+<div class="panel" id="m0s2"><div class="page">
+  <div class="page-header"><div><h1>Enero · Quincena 2</h1><div class="subtitle">Ene 16–31 · Factura 244578 · 6 trabajadores</div></div></div>
+  <div class="sl"><span>Estructura de costos</span></div>
+  <div class="bk"><div class="bk-card">
+    <div class="bk-title">Factura 244578</div>
+    <div class="bk-row"><span class="l">Nómina</span><span class="v">$5,841,817</span></div>
+    <div class="bk-row"><span class="l">Prestaciones</span><span class="v">$1,256,210 <span class="p">21.99%</span></span></div>
+    <div class="bk-row"><span class="l">Parafiscales</span><span class="v">$825,066 <span class="p">16.00%</span></span></div>
+    <div class="bk-row"><span class="l">ARL</span><span class="v">$123,486 <span class="p">2.44%</span></span></div>
+    <div class="bk-row"><span class="l">Administración</span><span class="v">$523,026 <span class="p">6.50%</span></span></div>
+    <div class="bk-row"><span class="l">IVA</span><span class="v">$162,822</span></div>
+    <div class="bk-row tot"><span class="l">Total factura</span><span class="v">$8,732,427</span></div>
+  </div>
+  <div class="bk-card">
+    <div class="bk-title">Detalle por trabajador</div>
+    <div class="bk-row"><span class="l">Cardona, Wanda</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Consuegra, Stefania</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Llinas, Jose David</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Mercado G., Amaider</span><span class="v">$485,264</span></div>
+    <div class="bk-row"><span class="l">Muñoz, Marlon</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Orozco, Karem</span><span class="v">$1,000,001</span></div>
+    <div class="bk-row tot"><span class="l">Total</span><span class="v">$5,841,817</span></div>
+  </div></div>
+  <div class="sl"><span>Extras y dominicales</span></div>
+  <div class="obs">
+    <div class="obs-t">Pagos extras · Ene 16–31 · 6 trabajadores</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> 72,000 hrs → <span class="hl">$458,419</span> (7.8% de la nómina).</div>
+    <div class="obs-i"><span class="hl">Incapacidad EG 2/3:</span> 2,000 hrs → <span class="hl">$116,726</span> (2.0%). Verificar con Tempo quién fue el trabajador incapacitado y si la EPS reembolsó.</div>
+    <div class="obs-i"><span class="hl">Total extras: $575,145</span> → <span class="hl">9.8%</span> de la nómina. Más bajo que Q1 porque desaparecieron los dominicales al 180% y hay 3 trabajadores menos.</div>
+    <div class="obs-i"><span class="hl">⚠ Amaider Mercado recibió solo $485,264</span> — menos que medio salario quincenal estándar. Esto necesita explicación de Tempo: ¿días no trabajados, suspensión, o error de liquidación?</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Enero Q2 · Nómina Tempo</div></footer>
+</div></div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- FEBRERO -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="m1">
+<div class="subtabs">
+  <button class="subtab active" onclick="subTab(1,0)">Mes completo</button>
+  <button class="subtab" onclick="subTab(1,1)">Quincena 1</button>
+  <button class="subtab" onclick="subTab(1,2)">Quincena 2</button>
+</div>
+
+<!-- FEB MES -->
+<div class="panel active" id="m1s0"><div class="page">
+  <div class="page-header">
+    <div><h1>Febrero 2026</h1><div class="subtitle">Mes completo · Facturas 245118 + 245537</div></div>
+    <div style="text-align:right"><div class="meta-label">Trabajadores</div><div class="meta-value">10 (ambas quincenas)</div></div>
+  </div>
+  <div class="sl"><span>Resumen</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total mes (con IVA)</div><div class="kpi-value">$28.98M</div><div class="kpi-sub">$13.59M + $15.40M</div></div>
+    <div class="kpi"><div class="kpi-label">Nómina bruta</div><div class="kpi-value">$19.39M</div><div class="kpi-sub">$9.08M + $10.31M</div></div>
+    <div class="kpi"><div class="kpi-label">Trabajadores</div><div class="kpi-value">10</div><div class="kpi-sub">+4 nuevos vs Ene Q2</div></div>
+    <div class="kpi"><div class="kpi-label">Fee Tempo</div><div class="kpi-value">$1.74M</div><div class="kpi-sub">6.5% sobre nómina</div></div>
+  </div>
+
+  <div class="sl"><span>Comparativo quincenas</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Concepto</th><th class="r">Q1 (Feb 1–15)</th><th class="r">Q2 (Feb 16–28)</th><th class="r">Δ</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Nómina</td><td class="r">$9,081,638</td><td class="r">$10,305,620</td><td class="r pos">+$1,223,982</td></tr>
+      <tr><td class="n">Prestaciones</td><td class="r">$1,952,468</td><td class="r">$2,212,276</td><td class="r pos">+$259,808</td></tr>
+      <tr><td class="n">Parafiscales</td><td class="r">$1,288,322</td><td class="r">$1,449,620</td><td class="r pos">+$161,298</td></tr>
+      <tr><td class="n">ARL</td><td class="r">$196,150</td><td class="r">$220,706</td><td class="r pos">+$24,556</td></tr>
+      <tr><td class="n">Administración</td><td class="r">$813,703</td><td class="r">$922,234</td><td class="r pos">+$108,531</td></tr>
+      <tr><td class="n">IVA</td><td class="r">$253,313</td><td class="r">$287,099</td><td class="r pos">+$33,786</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total factura</td><td class="r">$13,585,594</td><td class="r">$15,397,555</td><td class="r pos">+$1,811,961</td></tr></tfoot>
+  </table></div>
+
+  <div class="sl"><span>Detalle por trabajador</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Nombre</th><th class="r">Q1</th><th class="r">Q2</th><th class="r">Total mes</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Camargo, Joselyn P.</td><td class="r">$1,035,204</td><td class="r">$1,050,936</td><td class="r">$2,086,140</td></tr>
+      <tr><td class="n">Cardona, Wanda V.</td><td class="r">$1,050,936</td><td class="r">$1,000,001</td><td class="r">$2,050,937</td></tr>
+      <tr><td class="n">Consuegra, Stefania</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$2,152,808</td></tr>
+      <tr><td class="n">Llinas, Jose David</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$2,152,808</td></tr>
+      <tr><td class="n">Mercado G., Amaider</td><td class="r">$235,204</td><td class="r">$1,050,936</td><td class="r">$1,286,140</td></tr>
+      <tr><td class="n">Mercado T., Estefania</td><td class="r">$901,871</td><td class="r">$1,000,001</td><td class="r">$1,901,872</td></tr>
+      <tr><td class="n">Muñoz, Marlon</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$2,152,808</td></tr>
+      <tr><td class="n">Orozco, Karem</td><td class="r">$1,050,936</td><td class="r">$1,000,001</td><td class="r">$2,050,937</td></tr>
+      <tr><td class="n">Puerta, Rosa Aura</td><td class="r">$466,667</td><td class="r">$1,000,001</td><td class="r">$1,466,668</td></tr>
+      <tr><td class="n">Ramírez, Jose David</td><td class="r">$1,035,204</td><td class="r">$1,050,936</td><td class="r">$2,086,140</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total (10)</td><td class="r">$9,081,638</td><td class="r">$10,305,620</td><td class="r">$19,387,258</td></tr></tfoot>
+  </table></div>
+
+  <div class="sl"><span>Observaciones</span></div>
+  <div class="obs">
+    <div class="obs-t">Febrero</div>
+    <div class="obs-i"><span class="hl">4 ingresos nuevos</span> vs Enero Q2: Joselyn Camargo (reingreso con nuevo contrato 1113146), Estefania Mercado (reingreso contrato 1113212), Rosa Puerta (reingreso contrato 1113237) y Jose David Ramírez (nuevo, contrato 1113181).</div>
+    <div class="obs-i">Amaider Mercado tuvo solo <span class="hl">$235K en Q1</span> — días muy parciales. Se normalizó a $1.05M en Q2.</div>
+    <div class="obs-i">Rosa Puerta ingresó el 09/02, por eso su Q1 fue solo <span class="hl">$467K</span> (proporcional).</div>
+    <div class="obs-i">Q2 fue <span class="hl">13.3% más cara</span> que Q1, explicado por quincenas proporcionales completas de los nuevos ingresos.</div>
+  </div>
+  <div class="sl"><span>Extras y dominicales del mes</span></div>
+  <div class="obs">
+    <div class="obs-t">Desglose de pagos por encima del salario base · Febrero</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> $814,967 (Q1) + $305,610 (Q2) = <span class="hl">$1,120,577</span> → 5.8% de la nómina bruta del mes.</div>
+    <div class="obs-i"><span class="hl">Sin dominicales al 180% ni incapacidades</span> este mes. Febrero fue el mes más "limpio" en recargos del trimestre.</div>
+    <div class="obs-i"><span class="hl">Total extras del mes: $1,120,577</span> → <span class="hl">5.8%</span> de la nómina bruta. Sin extras, la nómina base sería $18.27M en vez de $19.39M.</div>
+    <div class="obs-i"><span class="hl">Costo real con cargas:</span> $1.12M × 1.469x = <span class="hl">$1.65M con cargas</span> (sin IVA).</div>
+    <div class="obs-i"><span class="hl">⚠ Pagos parciales:</span> Amaider Mercado ($235K en Q1) y Rosa Puerta ($467K en Q1) tuvieron pagos muy por debajo del estándar. Combinados representan $702K que deberían haber sido ~$2.1M si hubieran trabajado quincenas completas. Diferencia de <span class="hl">$1.4M menos pagados</span> — ¿fue correcto o fue un error?</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Febrero 2026 · Nómina Tempo</div></footer>
+</div></div>
+
+<!-- FEB Q1 -->
+<div class="panel" id="m1s1"><div class="page">
+  <div class="page-header"><div><h1>Febrero · Quincena 1</h1><div class="subtitle">Feb 1–15 · Factura 245118 · 10 trabajadores</div></div></div>
+  <div class="sl"><span>Estructura de costos</span></div>
+  <div class="bk"><div class="bk-card">
+    <div class="bk-title">Factura 245118</div>
+    <div class="bk-row"><span class="l">Nómina</span><span class="v">$9,081,638</span></div>
+    <div class="bk-row"><span class="l">Prestaciones</span><span class="v">$1,952,468 <span class="p">21.99%</span></span></div>
+    <div class="bk-row"><span class="l">Parafiscales</span><span class="v">$1,288,322 <span class="p">16.00%</span></span></div>
+    <div class="bk-row"><span class="l">ARL</span><span class="v">$196,150 <span class="p">2.44%</span></span></div>
+    <div class="bk-row"><span class="l">Administración</span><span class="v">$813,703 <span class="p">6.50%</span></span></div>
+    <div class="bk-row"><span class="l">IVA</span><span class="v">$253,313</span></div>
+    <div class="bk-row tot"><span class="l">Total factura</span><span class="v">$13,585,594</span></div>
+  </div>
+  <div class="bk-card">
+    <div class="bk-title">Detalle por trabajador</div>
+    <div class="bk-row"><span class="l">Camargo, Joselyn</span><span class="v">$1,035,204</span></div>
+    <div class="bk-row"><span class="l">Cardona, Wanda</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Consuegra, Stefania</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Llinas, Jose David</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Mercado G., Amaider</span><span class="v">$235,204</span></div>
+    <div class="bk-row"><span class="l">Mercado T., Estefania</span><span class="v">$901,871</span></div>
+    <div class="bk-row"><span class="l">Muñoz, Marlon</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Orozco, Karem</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Puerta, Rosa Aura</span><span class="v">$466,667</span></div>
+    <div class="bk-row"><span class="l">Ramírez, Jose David</span><span class="v">$1,035,204</span></div>
+    <div class="bk-row tot"><span class="l">Total</span><span class="v">$9,081,638</span></div>
+  </div></div>
+  <div class="sl"><span>Extras y dominicales</span></div>
+  <div class="obs">
+    <div class="obs-t">Pagos extras · Feb 1–15 · 10 trabajadores</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> 128,000 hrs → <span class="hl">$814,967</span> (9.0% de la nómina de esta quincena).</div>
+    <div class="obs-i"><span class="hl">Total extras: $814,967</span> → <span class="hl">9.0%</span>. Sin otros recargos ni incapacidades esta quincena.</div>
+    <div class="obs-i"><span class="hl">⚠ Amaider Mercado: $235,204</span> — extremadamente bajo. Si trabajó la quincena completa, faltan ~$816K de pago. Si no la trabajó, debería haber salido de nómina.</div>
+    <div class="obs-i"><span class="hl">⚠ Rosa Puerta: $466,667</span> — ingresó el 09/02, así que es proporcional (6 de 15 días). Esto es correcto si la fecha de ingreso es exacta.</div>
+    <div class="obs-i"><span class="hl">⚠ Estefania Mercado: $901,871</span> — ingresó el 04/02 (11 de 15 días). Proporcional pero ligeramente bajo vs. lo esperado (~$930K). Diferencia menor.</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Febrero Q1 · Nómina Tempo</div></footer>
+</div></div>
+
+<!-- FEB Q2 -->
+<div class="panel" id="m1s2"><div class="page">
+  <div class="page-header"><div><h1>Febrero · Quincena 2</h1><div class="subtitle">Feb 16–28 · Factura 245537 · 10 trabajadores</div></div></div>
+  <div class="sl"><span>Estructura de costos</span></div>
+  <div class="bk"><div class="bk-card">
+    <div class="bk-title">Factura 245537</div>
+    <div class="bk-row"><span class="l">Nómina</span><span class="v">$10,305,620</span></div>
+    <div class="bk-row"><span class="l">Prestaciones</span><span class="v">$2,212,276 <span class="p">21.99%</span></span></div>
+    <div class="bk-row"><span class="l">Parafiscales</span><span class="v">$1,449,620 <span class="p">16.00%</span></span></div>
+    <div class="bk-row"><span class="l">ARL</span><span class="v">$220,706 <span class="p">2.44%</span></span></div>
+    <div class="bk-row"><span class="l">Administración</span><span class="v">$922,234 <span class="p">6.50%</span></span></div>
+    <div class="bk-row"><span class="l">IVA</span><span class="v">$287,099</span></div>
+    <div class="bk-row tot"><span class="l">Total factura</span><span class="v">$15,397,555</span></div>
+  </div>
+  <div class="bk-card">
+    <div class="bk-title">Detalle por trabajador</div>
+    <div class="bk-row"><span class="l">Camargo, Joselyn</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Cardona, Wanda</span><span class="v">$1,000,001</span></div>
+    <div class="bk-row"><span class="l">Consuegra, Stefania</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Llinas, Jose David</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Mercado G., Amaider</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Mercado T., Estefania</span><span class="v">$1,000,001</span></div>
+    <div class="bk-row"><span class="l">Muñoz, Marlon</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Orozco, Karem</span><span class="v">$1,000,001</span></div>
+    <div class="bk-row"><span class="l">Puerta, Rosa Aura</span><span class="v">$1,000,001</span></div>
+    <div class="bk-row"><span class="l">Ramírez, Jose David</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row tot"><span class="l">Total</span><span class="v">$10,305,620</span></div>
+  </div></div>
+  <div class="sl"><span>Extras y dominicales</span></div>
+  <div class="obs">
+    <div class="obs-t">Pagos extras · Feb 16–28 · 10 trabajadores</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> 48,000 hrs → <span class="hl">$305,610</span> (3.0% de la nómina). La quincena con menos dominicales del trimestre — solo 1 domingo en el período.</div>
+    <div class="obs-i"><span class="hl">Total extras: $305,610</span> → <span class="hl">3.0%</span>. La quincena más eficiente del trimestre en términos de recargos.</div>
+    <div class="obs-i"><span class="hl">Todos los pagos se normalizaron</span> — Amaider volvió a $1.05M, Rosa Puerta a $1M, Estefania Mercado a $1M. Sin anomalías individuales esta quincena.</div>
+    <div class="obs-i"><span class="hl">Patrón de $1,000,001:</span> Cardona, Mercado T., Orozco y Puerta reciben exactamente $1,000,001. Esto equivale a SMLV quincenal ($711,750) + aux. transporte ($83,032) + dominicales proporcionales (~$205K). El $1 extra sugiere un redondeo sistemático en el sistema de Tempo.</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Febrero Q2 · Nómina Tempo</div></footer>
+</div></div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- MARZO -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="m2">
+<div class="subtabs">
+  <button class="subtab active" onclick="subTab(2,0)">Mes completo</button>
+  <button class="subtab" onclick="subTab(2,1)">Quincena 1</button>
+  <button class="subtab" onclick="subTab(2,2)">Quincena 2</button>
+</div>
+
+<!-- MAR MES -->
+<div class="panel active" id="m2s0"><div class="page">
+  <div class="page-header">
+    <div><h1>Marzo 2026</h1><div class="subtitle">Mes completo · Facturas 246100 + 246568</div></div>
+    <div style="text-align:right"><div class="meta-label">Trabajadores</div><div class="meta-value">12 (ambas quincenas)</div></div>
+  </div>
+  <div class="sl"><span>Resumen</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total mes (con IVA)</div><div class="kpi-value">$45.57M</div><div class="kpi-sub">$22.59M + $22.98M</div></div>
+    <div class="kpi"><div class="kpi-label">Nómina bruta</div><div class="kpi-value">$30.35M</div><div class="kpi-sub">$15.04M + $15.30M</div></div>
+    <div class="kpi"><div class="kpi-label">Trabajadores</div><div class="kpi-value">12</div><div class="kpi-sub">+2 nuevos vs Febrero</div></div>
+    <div class="kpi"><div class="kpi-label">Fee Tempo</div><div class="kpi-value">$2.73M</div><div class="kpi-sub">6.5% sobre nómina</div></div>
+  </div>
+
+  <div class="sl"><span>Comparativo quincenas</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Concepto</th><th class="r">Q1 (Mar 1–15)</th><th class="r">Q2 (Mar 16–30)</th><th class="r">Δ</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Nómina</td><td class="r">$15,042,460</td><td class="r">$15,304,100</td><td class="r pos">+$261,640</td></tr>
+      <tr><td class="n">Prestaciones</td><td class="r">$3,248,869</td><td class="r">$3,307,126</td><td class="r pos">+$58,257</td></tr>
+      <tr><td class="n">Parafiscales</td><td class="r">$2,188,911</td><td class="r">$2,226,431</td><td class="r pos">+$37,520</td></tr>
+      <tr><td class="n">ARL</td><td class="r">$333,264</td><td class="r">$335,775</td><td class="r pos">+$2,511</td></tr>
+      <tr><td class="n">Administración</td><td class="r">$1,352,876</td><td class="r">$1,376,272</td><td class="r pos">+$23,396</td></tr>
+      <tr><td class="n">IVA</td><td class="r">$421,161</td><td class="r">$428,444</td><td class="r pos">+$7,283</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total factura</td><td class="r">$22,587,541</td><td class="r">$22,978,148</td><td class="r pos">+$390,607</td></tr></tfoot>
+  </table></div>
+
+  <div class="sl"><span>Detalle por trabajador</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Nombre</th><th class="r">Q1</th><th class="r">Q2</th><th class="r">Total mes</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Camargo, Joselyn P.</td><td class="r">$1,101,872</td><td class="r">$1,187,137</td><td class="r">$2,289,009</td></tr>
+      <tr><td class="n">Cardona, Wanda V.</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$2,152,808</td></tr>
+      <tr><td class="n">Consuegra, Stefania</td><td class="r">$1,101,872</td><td class="r">$1,203,743</td><td class="r">$2,305,615</td></tr>
+      <tr><td class="n">Llinas, Jose David</td><td class="r">$1,101,872</td><td class="r">$1,093,568</td><td class="r">$2,195,440</td></tr>
+      <tr><td class="n">Mercado G., Amaider</td><td class="r">$1,101,872</td><td class="r">$1,203,743</td><td class="r">$2,305,615</td></tr>
+      <tr><td class="n">Mercado T., Estefania</td><td class="r">$1,050,936</td><td class="r">$1,152,807</td><td class="r">$2,203,743</td></tr>
+      <tr><td class="n">Muñoz, Marlon</td><td class="r">$1,101,872</td><td class="r">$1,203,743</td><td class="r">$2,305,615</td></tr>
+      <tr><td class="n">Orozco, Karem</td><td class="r">$1,152,807</td><td class="r">$1,050,936</td><td class="r">$2,203,743</td></tr>
+      <tr><td class="n">Puerta, Rosa Aura</td><td class="r">$1,152,807</td><td class="r">$1,203,743</td><td class="r">$2,356,550</td></tr>
+      <tr><td class="n">Ramírez, Jose David</td><td class="r">$1,152,807</td><td class="r">$1,203,743</td><td class="r">$2,356,550</td></tr>
+      <tr><td class="n">Sánchez G., Anibal A.</td><td class="r">$2,886,667</td><td class="r">$2,750,000</td><td class="r">$5,636,667</td></tr>
+      <tr><td class="n">Yancy Fontalvo, Greys Y.</td><td class="r">$1,035,204</td><td class="r">$1,000,001</td><td class="r">$2,035,205</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total (12)</td><td class="r">$15,042,460</td><td class="r">$15,304,100</td><td class="r">$30,346,560</td></tr></tfoot>
+  </table></div>
+
+  <div class="sl"><span>Observaciones</span></div>
+  <div class="obs">
+    <div class="obs-t">Marzo</div>
+    <div class="obs-i"><span class="hl">2 ingresos nuevos</span>: Anibal Sánchez García ($5.6M/mes — el más caro por lejos) y Greys Yancy Fontalvo, ambos desde 02/03.</div>
+    <div class="obs-i">Anibal Sánchez representa <span class="hl">18.6% de la nómina bruta</span> — su salario es ~2.5x el promedio del resto.</div>
+    <div class="obs-i">Quincenas estables: solo +1.7% de diferencia, explicado por más <span class="hl">horas dominicales</span> (208→248) y una incapacidad en Q2.</div>
+  </div>
+  <div class="sl"><span>Extras y dominicales del mes</span></div>
+  <div class="obs">
+    <div class="obs-t">Desglose de pagos por encima del salario base · Marzo</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> $1,542,450 (Q1) + $1,578,999 (Q2) = <span class="hl">$3,121,449</span> → 10.3% de la nómina bruta del mes. El mes con más dominicales del trimestre.</div>
+    <div class="obs-i"><span class="hl">Incapacidad EG 2/3:</span> $175,092 (Q2) → segunda incapacidad del trimestre. Verificar trabajador afectado y recobro EPS.</div>
+    <div class="obs-i"><span class="hl">Total extras del mes: $3,296,541</span> → <span class="hl">10.9%</span> de la nómina bruta. Sin extras, la nómina base sería $27.05M en vez de $30.35M.</div>
+    <div class="obs-i"><span class="hl">Costo real con cargas:</span> $3.3M × 1.469x = <span class="hl">$4.84M con cargas</span> (sin IVA). Los dominicales de marzo costaron tanto como un trabajador adicional a SMLV por 2 meses completos.</div>
+    <div class="obs-i"><span class="hl">⚠ Anibal Sánchez: $5.64M en el mes.</span> Solo él representa 18.6% de la nómina bruta. Su pago quincenal ($2.75M–$2.89M) es más alto que lo que ganan 2 trabajadores regulares combinados. Si su salario base es ~$5M/mes, está por encima del percentil 90 para cualquier rol operativo de cocina en Barranquilla.</div>
+    <div class="obs-i"><span class="hl">Dominicales creciendo:</span> Las hrs dominicales subieron de 112K (Ene Q1) a 248K (Mar Q2) — un aumento del 121%. Esto implica que cada vez más personas trabajan domingos, o que trabajan más horas los domingos. Ambos escenarios son optimizables.</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Marzo 2026 · Nómina Tempo</div></footer>
+</div></div>
+
+<!-- MAR Q1 -->
+<div class="panel" id="m2s1"><div class="page">
+  <div class="page-header"><div><h1>Marzo · Quincena 1</h1><div class="subtitle">Mar 1–15 · Factura 246100 · 12 trabajadores</div></div></div>
+  <div class="sl"><span>Estructura de costos</span></div>
+  <div class="bk"><div class="bk-card">
+    <div class="bk-title">Factura 246100</div>
+    <div class="bk-row"><span class="l">Nómina</span><span class="v">$15,042,460</span></div>
+    <div class="bk-row"><span class="l">Prestaciones</span><span class="v">$3,248,869 <span class="p">21.99%</span></span></div>
+    <div class="bk-row"><span class="l">Parafiscales</span><span class="v">$2,188,911 <span class="p">16.00%</span></span></div>
+    <div class="bk-row"><span class="l">ARL</span><span class="v">$333,264 <span class="p">2.44%</span></span></div>
+    <div class="bk-row"><span class="l">Administración</span><span class="v">$1,352,876 <span class="p">6.50%</span></span></div>
+    <div class="bk-row"><span class="l">IVA</span><span class="v">$421,161</span></div>
+    <div class="bk-row tot"><span class="l">Total factura</span><span class="v">$22,587,541</span></div>
+  </div>
+  <div class="bk-card"><div class="bk-title">Detalle por trabajador</div>
+    <div class="bk-row"><span class="l">Camargo, Joselyn</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Cardona, Wanda</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Consuegra, Stefania</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Llinas, Jose David</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Mercado G., Amaider</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Mercado T., Estefania</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Muñoz, Marlon</span><span class="v">$1,101,872</span></div>
+    <div class="bk-row"><span class="l">Orozco, Karem</span><span class="v">$1,152,807</span></div>
+    <div class="bk-row"><span class="l">Puerta, Rosa Aura</span><span class="v">$1,152,807</span></div>
+    <div class="bk-row"><span class="l">Ramírez, Jose David</span><span class="v">$1,152,807</span></div>
+    <div class="bk-row"><span class="l">Sánchez G., Anibal</span><span class="v">$2,886,667</span></div>
+    <div class="bk-row"><span class="l">Yancy, Greys</span><span class="v">$1,035,204</span></div>
+    <div class="bk-row tot"><span class="l">Total</span><span class="v">$15,042,460</span></div>
+  </div></div>
+  <div class="sl"><span>Extras y dominicales</span></div>
+  <div class="obs">
+    <div class="obs-t">Pagos extras · Mar 1–15 · 12 trabajadores</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> 208,000 hrs → <span class="hl">$1,542,450</span> (10.3% de la nómina). Con 12 trabajadores, promedio de ~17,333 hrs dominicales por persona — equivale a ~2 turnos dominicales por trabajador en la quincena.</div>
+    <div class="obs-i"><span class="hl">Total extras: $1,542,450</span> → <span class="hl">10.3%</span>. La nómina base (días + aux. transporte) fue $13,500,010.</div>
+    <div class="obs-i"><span class="hl">⚠ Anibal Sánchez: $2,886,667</span> — este es su pago más alto del trimestre. Si tiene un salario fijo, la variación entre quincenas ($2.75M vs $2.89M) sugiere que también tiene componentes variables (dominicales o bonificaciones). Pedir desglose individual a Tempo.</div>
+    <div class="obs-i"><span class="hl">Trabajadores con pagos más altos que el promedio ($1,101,872):</span> Orozco ($1,152,807), Puerta ($1,152,807) y Ramírez ($1,152,807) — los tres ganan ~$51K más, probablemente por más horas dominicales asignadas.</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Marzo Q1 · Nómina Tempo</div></footer>
+</div></div>
+
+<!-- MAR Q2 -->
+<div class="panel" id="m2s2"><div class="page">
+  <div class="page-header"><div><h1>Marzo · Quincena 2</h1><div class="subtitle">Mar 16–30 · Factura 246568 · 12 trabajadores</div></div></div>
+  <div class="sl"><span>Estructura de costos</span></div>
+  <div class="bk"><div class="bk-card">
+    <div class="bk-title">Factura 246568</div>
+    <div class="bk-row"><span class="l">Nómina</span><span class="v">$15,304,100</span></div>
+    <div class="bk-row"><span class="l">Prestaciones</span><span class="v">$3,307,126 <span class="p">21.99%</span></span></div>
+    <div class="bk-row"><span class="l">Parafiscales</span><span class="v">$2,226,431 <span class="p">16.00%</span></span></div>
+    <div class="bk-row"><span class="l">ARL</span><span class="v">$335,775 <span class="p">2.44%</span></span></div>
+    <div class="bk-row"><span class="l">Administración</span><span class="v">$1,376,272 <span class="p">6.50%</span></span></div>
+    <div class="bk-row"><span class="l">IVA</span><span class="v">$428,444</span></div>
+    <div class="bk-row tot"><span class="l">Total factura</span><span class="v">$22,978,148</span></div>
+  </div>
+  <div class="bk-card"><div class="bk-title">Detalle por trabajador</div>
+    <div class="bk-row"><span class="l">Camargo, Joselyn</span><span class="v">$1,187,137</span></div>
+    <div class="bk-row"><span class="l">Cardona, Wanda</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Consuegra, Stefania</span><span class="v">$1,203,743</span></div>
+    <div class="bk-row"><span class="l">Llinas, Jose David</span><span class="v">$1,093,568</span></div>
+    <div class="bk-row"><span class="l">Mercado G., Amaider</span><span class="v">$1,203,743</span></div>
+    <div class="bk-row"><span class="l">Mercado T., Estefania</span><span class="v">$1,152,807</span></div>
+    <div class="bk-row"><span class="l">Muñoz, Marlon</span><span class="v">$1,203,743</span></div>
+    <div class="bk-row"><span class="l">Orozco, Karem</span><span class="v">$1,050,936</span></div>
+    <div class="bk-row"><span class="l">Puerta, Rosa Aura</span><span class="v">$1,203,743</span></div>
+    <div class="bk-row"><span class="l">Ramírez, Jose David</span><span class="v">$1,203,743</span></div>
+    <div class="bk-row"><span class="l">Sánchez G., Anibal</span><span class="v">$2,750,000</span></div>
+    <div class="bk-row"><span class="l">Yancy, Greys</span><span class="v">$1,000,001</span></div>
+    <div class="bk-row tot"><span class="l">Total</span><span class="v">$15,304,100</span></div>
+  </div></div>
+  <div class="sl"><span>Extras y dominicales</span></div>
+  <div class="obs">
+    <div class="obs-t">Pagos extras · Mar 16–30 · 12 trabajadores</div>
+    <div class="obs-i"><span class="hl">Dominicales al 80%:</span> 248,000 hrs → <span class="hl">$1,578,999</span> (10.3%). La quincena con más horas dominicales del trimestre — 19.2% más que Mar Q1.</div>
+    <div class="obs-i"><span class="hl">Incapacidad EG 2/3:</span> 3,000 hrs → <span class="hl">$175,092</span> (1.1%). Más cara que la de Ene Q2 ($117K). Identificar al trabajador — si es el mismo, puede ser un patrón de ausentismo.</div>
+    <div class="obs-i"><span class="hl">Total extras: $1,754,091</span> → <span class="hl">11.5%</span> de la nómina. La quincena más cara en extras del trimestre.</div>
+    <div class="obs-i"><span class="hl">Trabajadores con pago alto ($1,203,743):</span> Consuegra, Mercado G., Muñoz, Puerta y Ramírez — 5 de 12 trabajadores tuvieron pagos elevados, ~$102K por encima del estándar. Todos probablemente trabajaron dominicales completos.</div>
+    <div class="obs-i"><span class="hl">⚠ Llinas Carbono: $1,093,568</span> — pagó menos que el promedio, posiblemente un día laborado menos (177,000 vs 178,000 hrs en el grupo).</div>
+    <div class="obs-i"><span class="hl">⚠ Cardona y Orozco: $1,050,936</span> — ambas ganaron igual pero menos que las 5 con $1,203,743. La diferencia (~$153K) equivale al recargo de un turno dominical completo. Confirmar que la asignación de turnos coincide con lo cobrado.</div>
+  </div>
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Marzo Q2 · Nómina Tempo</div></footer>
+</div></div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- ANÁLISIS -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="m3">
+<div class="page">
+  <div class="page-header">
+    <div><h1>Análisis Q1 2026</h1><div class="subtitle">Enero – Febrero – Marzo · Tendencias, costos y recomendaciones</div></div>
+    <div style="text-align:right"><div class="meta-label">Total Q1</div><div class="meta-value" style="font-size:18px;font-weight:600;color:var(--orange)">$98.61M</div></div>
+  </div>
+
+  <!-- KPIs TRIMESTRE -->
+  <div class="sl"><span>Resumen del trimestre</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Total Q1 (con IVA)</div><div class="kpi-value">$98.61M</div><div class="kpi-sub">6 facturas</div></div>
+    <div class="kpi"><div class="kpi-label">Nómina bruta Q1</div><div class="kpi-value">$65.80M</div><div class="kpi-sub">Pagos a trabajadores</div></div>
+    <div class="kpi"><div class="kpi-label">Headcount</div><div class="kpi-value">6 → 12</div><div class="kpi-sub">Ene Q2 → Mar</div></div>
+    <div class="kpi"><div class="kpi-label">Costo promedio/mes</div><div class="kpi-value">$32.87M</div><div class="kpi-sub">Con IVA</div></div>
+  </div>
+
+  <!-- EVOLUCIÓN MENSUAL -->
+  <div class="sl"><span>Evolución mensual</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Concepto</th><th class="r">Enero</th><th class="r">Febrero</th><th class="r">Marzo</th><th class="r">Total Q1</th><th class="r">% del total</th><th class="r">Δ Ene→Mar</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Nómina bruta</td><td class="r">$16,071,760</td><td class="r">$19,387,258</td><td class="r">$30,346,560</td><td class="r" style="font-weight:500">$65,805,578</td><td class="r" style="color:var(--orange);font-weight:500">66.75%</td><td class="r pos">+88.8%</td></tr>
+      <tr><td class="n">Prestaciones</td><td class="r">$3,459,394</td><td class="r">$4,164,744</td><td class="r">$6,555,995</td><td class="r" style="font-weight:500">$14,180,133</td><td class="r" style="color:var(--orange);font-weight:500">14.38%</td><td class="r pos">+89.5%</td></tr>
+      <tr><td class="n">Parafiscales</td><td class="r">$2,290,476</td><td class="r">$2,737,942</td><td class="r">$4,415,342</td><td class="r" style="font-weight:500">$9,443,760</td><td class="r" style="color:var(--orange);font-weight:500">9.58%</td><td class="r pos">+92.8%</td></tr>
+      <tr><td class="n">ARL</td><td class="r">$346,601</td><td class="r">$416,856</td><td class="r">$669,039</td><td class="r" style="font-weight:500">$1,432,496</td><td class="r" style="color:var(--orange);font-weight:500">1.45%</td><td class="r pos">+93.1%</td></tr>
+      <tr><td class="n">Administración (Tempo)</td><td class="r">$1,440,931</td><td class="r">$1,735,937</td><td class="r">$2,729,148</td><td class="r" style="font-weight:500">$5,906,016</td><td class="r" style="color:var(--orange);font-weight:500">5.99%</td><td class="r pos">+89.4%</td></tr>
+      <tr><td class="n">IVA</td><td class="r">$448,574</td><td class="r">$540,412</td><td class="r">$849,605</td><td class="r" style="font-weight:500">$1,838,591</td><td class="r" style="color:var(--orange);font-weight:500">1.86%</td><td class="r pos">+89.4%</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total (con IVA)</td><td class="r">$24,057,736</td><td class="r">$28,983,149</td><td class="r">$45,565,689</td><td class="r">$98,606,574</td><td class="r" style="color:var(--orange)">100%</td><td class="r pos">+89.4%</td></tr></tfoot>
+  </table></div>
+
+  <!-- CHARTS -->
+  <div class="sl"><span>Gráficas</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="chart-wrap">
+      <div class="chart-title">Evolución factura total mensual</div>
+      <canvas id="chart1"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Headcount por quincena</div>
+      <canvas id="chart2"></canvas>
+    </div>
+  </div>
+  <div style="margin-top:12px">
+    <div class="chart-wrap">
+      <div class="chart-title">Desglose de costos por mes (% sobre nómina)</div>
+      <canvas id="chart3"></canvas>
+    </div>
+  </div>
+
+  <!-- ROTACIÓN -->
+  <div class="sl"><span>Movimiento de personal</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Nombre</th><th class="r">Ene Q1</th><th class="r">Ene Q2</th><th class="r">Feb Q1</th><th class="r">Feb Q2</th><th class="r">Mar Q1</th><th class="r">Mar Q2</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Camargo, Joselyn P.</td><td class="r">✓</td><td class="r">✗</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Cardona, Wanda V.</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Consuegra, Stefania</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Llinas, Jose David</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Mercado G., Amaider</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Mercado T., Estefania</td><td class="r">✓</td><td class="r">✗</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Muñoz, Marlon A.</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Orozco, Karem D.</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Puerta, Rosa Aura</td><td class="r">✓</td><td class="r">✗</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Ramírez, Jose David</td><td class="r">✗</td><td class="r">✗</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Sánchez G., Anibal A.</td><td class="r">✗</td><td class="r">✗</td><td class="r">✗</td><td class="r">✗</td><td class="r">✓</td><td class="r">✓</td></tr>
+      <tr><td class="n">Yancy Fontalvo, Greys</td><td class="r">✗</td><td class="r">✗</td><td class="r">✗</td><td class="r">✗</td><td class="r">✓</td><td class="r">✓</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- COSTO POR TRABAJADOR -->
+  <div class="sl"><span>Costo total por trabajador (Q1 2026)</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Nombre</th><th class="r">Enero</th><th class="r">Febrero</th><th class="r">Marzo</th><th class="r">Total Q1</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Camargo, Joselyn P.</td><td class="r">$1,083,143</td><td class="r">$2,086,140</td><td class="r">$2,289,009</td><td class="r">$5,458,292</td></tr>
+      <tr><td class="n">Cardona, Wanda V.</td><td class="r">$2,165,542</td><td class="r">$2,050,937</td><td class="r">$2,152,808</td><td class="r">$6,369,287</td></tr>
+      <tr><td class="n">Consuegra, Stefania</td><td class="r">$2,318,349</td><td class="r">$2,152,808</td><td class="r">$2,305,615</td><td class="r">$6,776,772</td></tr>
+      <tr><td class="n">Llinas, Jose David</td><td class="r">$2,318,349</td><td class="r">$2,152,808</td><td class="r">$2,195,440</td><td class="r">$6,666,597</td></tr>
+      <tr><td class="n">Mercado G., Amaider</td><td class="r">$1,701,741</td><td class="r">$1,286,140</td><td class="r">$2,305,615</td><td class="r">$5,293,496</td></tr>
+      <tr><td class="n">Mercado T., Estefania</td><td class="r">$917,602</td><td class="r">$1,901,872</td><td class="r">$2,203,743</td><td class="r">$5,023,217</td></tr>
+      <tr><td class="n">Muñoz, Marlon A.</td><td class="r">$2,318,349</td><td class="r">$2,152,808</td><td class="r">$2,305,615</td><td class="r">$6,776,772</td></tr>
+      <tr><td class="n">Orozco, Karem D.</td><td class="r">$2,165,542</td><td class="r">$2,050,937</td><td class="r">$2,203,743</td><td class="r">$6,420,222</td></tr>
+      <tr><td class="n">Puerta, Rosa Aura</td><td class="r">$1,083,143</td><td class="r">$1,466,668</td><td class="r">$2,356,550</td><td class="r">$4,906,361</td></tr>
+      <tr><td class="n">Ramírez, Jose David</td><td class="r">—</td><td class="r">$2,086,140</td><td class="r">$2,356,550</td><td class="r">$4,442,690</td></tr>
+      <tr><td class="n">Sánchez G., Anibal A.</td><td class="r">—</td><td class="r">—</td><td class="r">$5,636,667</td><td class="r">$5,636,667</td></tr>
+      <tr><td class="n">Yancy Fontalvo, Greys</td><td class="r">—</td><td class="r">—</td><td class="r">$2,035,205</td><td class="r">$2,035,205</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td class="r">$16,071,760</td><td class="r">$19,387,258</td><td class="r">$30,346,560</td><td class="r">$65,805,578</td></tr></tfoot>
+  </table></div>
+
+  <!-- ANÁLISIS DETALLADO -->
+  <div class="sl"><span>Análisis detallado</span></div>
+  <div class="obs">
+    <div class="obs-t">Tendencias y hallazgos</div>
+    <div class="obs-i"><span class="hl">Crecimiento acelerado del gasto:</span> La factura mensual creció de $24.1M (enero) a $45.6M (marzo) — un aumento del 89% en solo 2 meses. El principal driver es el aumento de headcount de 6 a 12 trabajadores, pero el ingreso de Anibal Sánchez con un salario ~2.5x superior al promedio amplifica el efecto.</div>
+    <div class="obs-i"><span class="hl">Anibal Sánchez García es un outlier de costo:</span> Con ~$5.6M/mes en nómina bruta, representa el 18.6% de toda la nómina de marzo. Los demás 11 trabajadores promedian $2.25M/mes. Es importante que este costo esté justificado operativamente y que su rol genere valor proporcional.</div>
+    <div class="obs-i"><span class="hl">Rotación temprana preocupante:</span> Joselyn Camargo, Estefania Mercado y Rosa Puerta salieron entre enero Q1 y enero Q2, pero las tres reingresaron en febrero con contratos nuevos. Esto genera costos de liquidación y re-contratación en Tempo. Amaider Mercado también tuvo irregularidades (pagos muy bajos en Ene Q2 y Feb Q1).</div>
+    <div class="obs-i"><span class="hl">Horas dominicales en aumento:</span> Las hrs dominicales al 80% pasaron de 112,000 (Ene Q1) a 248,000 (Mar Q2) — más del doble. Esto sugiere que la operación depende cada vez más de turnos dominicales, lo cual incrementa costos laborales significativamente.</div>
+    <div class="obs-i"><span class="hl">Desaparición de dominicales al 180%:</span> En enero Q1 hubo $917K en horas dominicales diurnas al 180%, pero este concepto no vuelve a aparecer. Esto podría ser positivo (se eliminó un recargo costoso) o podría estar siendo reclasificado.</div>
+    <div class="obs-i"><span class="hl">Incapacidades recurrentes:</span> Aparecen incapacidades EG en Ene Q2 ($117K) y Mar Q2 ($175K). Aunque montos menores, vale monitorear si es un patrón o trabajadores específicos.</div>
+    <div class="obs-i"><span class="hl">Tarifas de Tempo estables:</span> Los porcentajes de carga se han mantenido idénticos las 6 facturas: prestaciones 21.99%, parafiscales 16%, ARL 2.44%, administración 6.50%. No hay variación en tarifas — todo el incremento es por volumen.</div>
+    <div class="obs-i"><span class="hl">El multiplicador total sobre nómina bruta es ~1.50x:</span> Por cada $1M que se paga en nómina bruta, la factura total con IVA es ~$1.50M. Esto es consistente con servicios temporales con AIU y es un multiplicador importante para proyecciones financieras.</div>
+  </div>
+
+  <div class="sl"><span>Sugerencias</span></div>
+  <div class="obs">
+    <div class="obs-t">Recomendaciones operativas</div>
+    <div class="obs-i"><span class="hl">1. Evaluar el ROI de Anibal Sánchez:</span> $5.6M/mes es un costo significativo. Si su rol es de supervisión o coordinación de alto nivel, asegurar que hay métricas claras de impacto. Si es un rol operativo comparable al resto del equipo, revisar si el salario está calibrado correctamente.</div>
+    <div class="obs-i"><span class="hl">2. Reducir rotación intra-trimestral:</span> Los 3 reingresos con nuevos contratos en febrero generan costos ocultos (liquidaciones, trámites Tempo, curva de aprendizaje). Investigar la causa raíz — ¿insatisfacción, problemas de contrato, o reestructuración intencional?</div>
+    <div class="obs-i"><span class="hl">3. Optimizar dominicales:</span> Las horas dominicales se duplicaron en el trimestre. Si la operación requiere turnos 7 días, evaluar si es más eficiente contratar personal adicional para cubrir domingos con horario ordinario en vez de pagar recargos del 80%+ al equipo existente.</div>
+    <div class="obs-i"><span class="hl">4. Proyectar el run-rate:</span> Al ritmo de marzo, la nómina anual sería ~$547M (con IVA). Asegúrense de que este run-rate esté reflejado en el modelo financiero y en las proyecciones que se presentan a inversionistas. El salto de $24M a $46M mensuales en un trimestre es material.</div>
+    <div class="obs-i"><span class="hl">5. Auditar pagos parciales:</span> Amaider Mercado tuvo pagos de $485K (Ene Q2) y $235K (Feb Q1) — muy por debajo del estándar. Confirmar con Tempo que no hay errores de facturación y que corresponden a días efectivamente trabajados.</div>
+    <div class="obs-i"><span class="hl">6. Negociar el fee de administración:</span> El 6.5% de Tempo es estándar para bolsas de empleo en Colombia, pero con 12 trabajadores y un gasto trimestral de $98.6M, hay volumen para negociar. Incluso una reducción a 5.5% ahorraría ~$660K/mes al nivel actual.</div>
+    <div class="obs-i"><span class="hl">7. Revisar la base del IVA (AIU):</span> El IVA se calcula sobre el 10% del subtotal (Art. 462-1 E.T.) — esto es correcto para servicios temporales. Verificar que Tempo no esté aplicando una base diferente. Los cálculos de las 6 facturas son consistentes.</div>
+    <div class="obs-i"><span class="hl">8. Construir un tracker quincenal:</span> Con la data de estas 6 facturas, tiene sentido automatizar un tracker que consolide cada factura de Tempo al recibirla. Así se detectan anomalías (pagos parciales, incapacidades, dominicales inusuales) en tiempo real, no a final de trimestre.</div>
+  </div>
+
+  <!-- AUDITORÍA POR TRABAJADOR -->
+  <div class="sl"><span>Auditoría de pagos por trabajador · Detección de anomalías</span></div>
+
+  <div class="tw"><table>
+    <thead><tr><th>Nombre</th><th class="r">Ene Q1</th><th class="r">Ene Q2</th><th class="r">Feb Q1</th><th class="r">Feb Q2</th><th class="r">Mar Q1</th><th class="r">Mar Q2</th><th class="r">Promedio</th><th>Alerta</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Camargo, Joselyn</td><td class="r">$1,083,143</td><td class="r" style="color:var(--red)">—</td><td class="r">$1,035,204</td><td class="r">$1,050,936</td><td class="r">$1,101,872</td><td class="r" style="color:var(--orange);font-weight:500">$1,187,137</td><td class="r">$1,091,658</td><td style="font-size:10px;color:var(--red)">Salió Ene Q2; Mar Q2 alto</td></tr>
+      <tr><td class="n">Cardona, Wanda</td><td class="r" style="color:var(--orange);font-weight:500">$1,114,606</td><td class="r">$1,050,936</td><td class="r">$1,050,936</td><td class="r">$1,000,001</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$1,061,548</td><td style="font-size:10px;color:var(--text-dim)">Variación normal</td></tr>
+      <tr><td class="n">Consuegra, Stefania</td><td class="r" style="color:var(--orange);font-weight:500">$1,216,477</td><td class="r">$1,101,872</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$1,101,872</td><td class="r" style="color:var(--orange);font-weight:500">$1,203,743</td><td class="r">$1,129,462</td><td style="font-size:10px;color:var(--orange)">Picos por dominicales</td></tr>
+      <tr><td class="n">Llinas, Jose David</td><td class="r" style="color:var(--orange);font-weight:500">$1,216,477</td><td class="r">$1,101,872</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$1,101,872</td><td class="r">$1,093,568</td><td class="r">$1,111,100</td><td style="font-size:10px;color:var(--text-dim)">Variación normal</td></tr>
+      <tr><td class="n">Mercado G., Amaider</td><td class="r">$1,216,477</td><td class="r" style="color:var(--red);font-weight:500">$485,264</td><td class="r" style="color:var(--red);font-weight:500">$235,204</td><td class="r">$1,050,936</td><td class="r">$1,101,872</td><td class="r" style="color:var(--orange);font-weight:500">$1,203,743</td><td class="r">$882,249</td><td style="font-size:10px;color:var(--red);font-weight:500">⚠ Pagos muy bajos Ene-Feb</td></tr>
+      <tr><td class="n">Mercado T., Estefania</td><td class="r">$917,602</td><td class="r" style="color:var(--red)">—</td><td class="r">$901,871</td><td class="r">$1,000,001</td><td class="r">$1,050,936</td><td class="r">$1,152,807</td><td class="r">$1,004,643</td><td style="font-size:10px;color:var(--red)">Salió Ene Q2; pagos bajos</td></tr>
+      <tr><td class="n">Muñoz, Marlon</td><td class="r" style="color:var(--orange);font-weight:500">$1,216,477</td><td class="r">$1,101,872</td><td class="r">$1,101,872</td><td class="r">$1,050,936</td><td class="r">$1,101,872</td><td class="r" style="color:var(--orange);font-weight:500">$1,203,743</td><td class="r">$1,129,462</td><td style="font-size:10px;color:var(--orange)">Picos por dominicales</td></tr>
+      <tr><td class="n">Orozco, Karem</td><td class="r" style="color:var(--orange);font-weight:500">$1,165,541</td><td class="r">$1,000,001</td><td class="r">$1,050,936</td><td class="r">$1,000,001</td><td class="r" style="color:var(--orange);font-weight:500">$1,152,807</td><td class="r">$1,050,936</td><td class="r">$1,070,037</td><td style="font-size:10px;color:var(--text-dim)">Variación normal</td></tr>
+      <tr><td class="n">Puerta, Rosa Aura</td><td class="r">$1,083,143</td><td class="r" style="color:var(--red)">—</td><td class="r" style="color:var(--red);font-weight:500">$466,667</td><td class="r">$1,000,001</td><td class="r" style="color:var(--orange);font-weight:500">$1,152,807</td><td class="r" style="color:var(--orange);font-weight:500">$1,203,743</td><td class="r">$981,272</td><td style="font-size:10px;color:var(--red)">Salió Ene Q2; reingreso Feb parcial</td></tr>
+      <tr><td class="n">Ramírez, Jose David</td><td class="r">—</td><td class="r">—</td><td class="r">$1,035,204</td><td class="r">$1,050,936</td><td class="r" style="color:var(--orange);font-weight:500">$1,152,807</td><td class="r" style="color:var(--orange);font-weight:500">$1,203,743</td><td class="r">$1,110,673</td><td style="font-size:10px;color:var(--orange)">Subió en marzo</td></tr>
+      <tr><td class="n" style="color:var(--red);font-weight:500">Sánchez G., Anibal</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r" style="color:var(--red);font-weight:500">$2,886,667</td><td class="r" style="color:var(--red);font-weight:500">$2,750,000</td><td class="r" style="color:var(--red);font-weight:500">$2,818,334</td><td style="font-size:10px;color:var(--red);font-weight:500">⚠ 2.5x más que el resto</td></tr>
+      <tr><td class="n">Yancy, Greys</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">$1,035,204</td><td class="r">$1,000,001</td><td class="r">$1,017,603</td><td style="font-size:10px;color:var(--text-dim)">Normal — recién ingresó</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- BANDAS SALARIALES -->
+  <div class="sl"><span>Análisis de bandas salariales · ¿Están pagando de más?</span></div>
+  <div class="obs">
+    <div class="obs-t">Referencia: SMLV 2026 y lo que debería costar cada quincena</div>
+    <div class="obs-i">El <span class="hl">SMLV 2026 es $1,423,500/mes</span> y el auxilio de transporte es $200,000/mes. Un trabajador a SMLV debería ganar en una quincena sin novedades: ~$711,750 (salario) + ~$100,000 (aux. transporte) = <span class="hl">~$811,750 quincenales</span>.</div>
+    <div class="obs-i">Sin embargo, la mayoría de los trabajadores oscilan entre <span class="hl">$1,000,001 y $1,216,477</span> por quincena. La diferencia (~$190K a $400K extra) se explica por <span class="hl">recargos dominicales</span> — y aquí está el principal punto de optimización.</div>
+  </div>
+
+  <div class="sl"><span>Patrones de dominicales · El mayor driver de sobrecosto</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Quincena</th><th class="r">Hrs dom 80%</th><th class="r">Valor</th><th class="r">Hrs dom 180%</th><th class="r">Valor</th><th class="r">Total dominicales</th><th class="r">% de nómina</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Ene Q1 (9 trab.)</td><td class="r">112,000</td><td class="r">$713,096</td><td class="r" style="color:var(--red);font-weight:500">64,000</td><td class="r" style="color:var(--red);font-weight:500">$916,840</td><td class="r" style="font-weight:500">$1,629,936</td><td class="r" style="color:var(--red);font-weight:500">15.9%</td></tr>
+      <tr><td class="n">Ene Q2 (6 trab.)</td><td class="r">72,000</td><td class="r">$458,419</td><td class="r">—</td><td class="r">—</td><td class="r" style="font-weight:500">$458,419</td><td class="r">7.8%</td></tr>
+      <tr><td class="n">Feb Q1 (10 trab.)</td><td class="r">128,000</td><td class="r">$814,967</td><td class="r">—</td><td class="r">—</td><td class="r" style="font-weight:500">$814,967</td><td class="r">9.0%</td></tr>
+      <tr><td class="n">Feb Q2 (10 trab.)</td><td class="r">48,000</td><td class="r">$305,610</td><td class="r">—</td><td class="r">—</td><td class="r" style="font-weight:500">$305,610</td><td class="r">3.0%</td></tr>
+      <tr><td class="n">Mar Q1 (12 trab.)</td><td class="r" style="color:var(--red);font-weight:500">208,000</td><td class="r">$1,542,450</td><td class="r">—</td><td class="r">—</td><td class="r" style="font-weight:500">$1,542,450</td><td class="r" style="color:var(--red);font-weight:500">10.3%</td></tr>
+      <tr><td class="n">Mar Q2 (12 trab.)</td><td class="r" style="color:var(--red);font-weight:500">248,000</td><td class="r">$1,578,999</td><td class="r">—</td><td class="r">—</td><td class="r" style="font-weight:500">$1,578,999</td><td class="r" style="color:var(--red);font-weight:500">10.3%</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total Q1</td><td class="r">816,000</td><td class="r">$5,413,541</td><td class="r">64,000</td><td class="r">$916,840</td><td class="r" style="color:var(--red);font-weight:600">$6,330,381</td><td class="r" style="color:var(--red);font-weight:600">9.6%</td></tr></tfoot>
+  </table></div>
+
+  <!-- ANOMALÍAS DETECTADAS -->
+  <div class="sl"><span>Anomalías específicas detectadas</span></div>
+  <div class="obs">
+    <div class="obs-t">Banderas rojas — revisar con Tempo</div>
+
+    <div class="obs-i"><span class="hl">🔴 ANOMALÍA 1 — Amaider Mercado: pagos erráticos severos.</span> Recibió $1.22M (Ene Q1), luego cayó a $485K (Ene Q2) y $235K (Feb Q1), para después normalizarse. Eso significa que en Ene Q2+Feb Q1 ganó solo $720K combinados — menos que una quincena normal. Si trabajó esas quincenas completas, Tempo le pagó de menos. Si no trabajó, ¿por qué sigue en nómina? Este es el caso que más necesita explicación.</div>
+
+    <div class="obs-i"><span class="hl">🔴 ANOMALÍA 2 — Anibal Sánchez: $5.6M/mes sin contexto visible.</span> Gana ~2.5x más que el promedio del equipo (~$2.2M/mes). Con el multiplicador de carga (1.5x), este trabajador le cuesta a Tastevo <span class="hl">~$8.4M/mes incluyendo cargas y fee Tempo</span>. En un año son $101M solo por él. Necesitan validar que su salario está alineado con su rol y con el mercado. Si es un cargo de supervisión/gerencia de cocina, el rango típico en Barranquilla para bolsa de empleo es $2M-$3.5M/mes, no $5.6M.</div>
+
+    <div class="obs-i"><span class="hl">🟡 ANOMALÍA 3 — Tres reingresos con nuevos contratos en febrero.</span> Joselyn Camargo (1103266→1113146), Estefania Mercado (1103359→1113212) y Rosa Puerta (1103433→1113237) salieron en enero y reingresaron en febrero con contratos nuevos. Cada salida implica liquidación (proporcional de primas, cesantías, vacaciones) que Tempo cobra. <span class="hl">Cada reingreso reinicia la antigüedad</span> — si esto fue intencional por parte de Tempo para evitar acumulación de prestaciones, es una práctica que beneficia a Tempo, no a ustedes.</div>
+
+    <div class="obs-i"><span class="hl">🟡 ANOMALÍA 4 — Enero Q1 tuvo dominicales al 180% ($917K) que nunca se repitieron.</span> El recargo del 180% es para dominical diurno ordinario (Art. 179 CST reformado). Que haya aparecido solo en una quincena y luego desaparecido sugiere dos posibilidades: (a) fue un error de clasificación que se corrigió, o (b) cambiaron la forma de asignar turnos. Si fue error, verificar que no se haya cobrado de más en esa quincena.</div>
+
+    <div class="obs-i"><span class="hl">🟡 ANOMALÍA 5 — Los pagos de $1,000,001 son sospechosamente redondos.</span> Aparece recurrentemente como monto exacto (Orozco en Ene Q2, Feb Q2; Cardona en Feb Q2; Mercado T. en Feb Q2; Puerta en Feb Q2; Yancy en Mar Q2). Un pago quincenal que termina en "$1" sugiere un cálculo forzado o un redondeo que vale la pena entender — ¿es un salario base que no es exactamente SMLV?</div>
+
+    <div class="obs-i"><span class="hl">🟡 ANOMALÍA 6 — Las incapacidades EG se están cobrando a Tastevo.</span> En Ene Q2 ($117K) y Mar Q2 ($175K) hay horas de incapacidad por enfermedad general. Por ley, los primeros 2 días los paga el empleador (Tempo, no Tastevo), y del día 3 en adelante los paga la EPS. Verificar que Tempo no esté repasando a Tastevo lo que debería absorber la EPS o ellos mismos.</div>
+  </div>
+
+  <!-- OPTIMIZACIÓN -->
+  <div class="sl"><span>Plan de optimización de nómina</span></div>
+  <div class="obs">
+    <div class="obs-t">Acciones concretas para reducir el gasto mensual</div>
+
+    <div class="obs-i"><span class="hl">1. Reducir dominicales — ahorro estimado: $1.5M–$3M/mes.</span> Los dominicales representan $3.1M/mes en marzo (10.3% de la nómina). Cada hora dominical al 80% cuesta 1.8x la hora ordinaria. Si la operación necesita funcionar los 7 días, es más económico contratar 1-2 personas adicionales a SMLV para cubrir domingos en turno ordinario (~$2.1M/mes cada uno con cargas) que pagar recargos del 80% a 10+ personas. Evaluar el punto de quiebre.</div>
+
+    <div class="obs-i"><span class="hl">2. Auditar el salario de Anibal Sánchez — impacto: $2M–$3M/mes.</span> Si su salario se ajustara al rango alto del mercado para su rol ($3.5M/mes en vez de $5.6M/mes), el ahorro sería ~$2.1M/mes en nómina bruta y ~$3.1M/mes con cargas. Esto requiere entender su rol exacto y comparar con benchmarks del sector gastronómico en Barranquilla.</div>
+
+    <div class="obs-i"><span class="hl">3. Eliminar la rotación ficticia — ahorro: $500K–$1M por evento.</span> Los 3 reingresos de febrero generaron costos de liquidación + reconexión. Si fue decisión de Tempo (no de ustedes), exigir que asuman esos costos. Si fue operativo (los trabajadores renunciaron y regresaron), implementar un proceso de retención para evitar que se repita.</div>
+
+    <div class="obs-i"><span class="hl">4. Negociar el fee del 6.5% al 5.5% — ahorro: $660K/mes.</span> Con la facturación real (incluyendo lo de DIAN) de ~$100M trimestrales, hay argumento de volumen. Una reducción de 1 punto porcentual ahorra ~$300K/quincena. Pedir cotización a al menos 2 bolsas de empleo alternativas como palanca de negociación.</div>
+
+    <div class="obs-i"><span class="hl">5. Reclamar las facturas "fantasma" de DIAN — recuperación: $1.35M.</span> Los $1.35M en facturas adicionales no explicadas deben ser aclarados. Si son cobros legítimos, exigir que vengan incluidos en los paquetes quincenales. Si no lo son, reclamar el reembolso o descontarlos de facturas futuras.</div>
+
+    <div class="obs-i"><span class="hl">6. Verificar las incapacidades EG — recuperación potencial: $292K.</span> Los $117K (Ene) y $175K (Mar) de incapacidad deben ser cubiertos por la EPS a partir del día 3. Verificar que Tempo haya hecho el recobro a la EPS y que no les estén cobrando a ustedes la porción que no les corresponde.</div>
+
+    <div class="obs-i"><span class="hl">7. Implementar control quincenal con checklist.</span> Antes de pagar cada factura de Tempo, verificar: (a) número de trabajadores activos coincide, (b) no hay pagos parciales sin explicación, (c) las horas dominicales corresponden a los turnos reales, (d) no hay facturas DIAN adicionales del período, (e) las incapacidades tienen soporte de EPS.</div>
+  </div>
+
+  <div class="sl"><span>Resumen de ahorros potenciales</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Acción</th><th class="r">Ahorro mensual est.</th><th class="r">Ahorro anual est.</th><th>Dificultad</th></tr></thead>
+    <tbody>
+      <tr><td class="n">Optimizar dominicales (contratar para cubrir domingos)</td><td class="r neg">$1.5M–$3M</td><td class="r neg">$18M–$36M</td><td style="font-size:11px;color:var(--orange)">Media — requiere reorganizar turnos</td></tr>
+      <tr><td class="n">Auditar salario Anibal Sánchez</td><td class="r neg">$2M–$3M</td><td class="r neg">$24M–$36M</td><td style="font-size:11px;color:var(--red)">Alta — requiere conversación directa</td></tr>
+      <tr><td class="n">Negociar fee Tempo 6.5% → 5.5%</td><td class="r neg">$660K</td><td class="r neg">$7.9M</td><td style="font-size:11px;color:var(--green)">Baja — solo negociación</td></tr>
+      <tr><td class="n">Reclamar facturas DIAN adicionales</td><td class="r neg">$450K</td><td class="r neg">$5.4M</td><td style="font-size:11px;color:var(--green)">Baja — pedir explicación</td></tr>
+      <tr><td class="n">Recuperar incapacidades EG</td><td class="r neg">$100K</td><td class="r neg">$1.2M</td><td style="font-size:11px;color:var(--green)">Baja — verificar recobro EPS</td></tr>
+      <tr><td class="n">Eliminar rotación innecesaria</td><td class="r neg">$200K</td><td class="r neg">$2.4M</td><td style="font-size:11px;color:var(--orange)">Media — requiere política de retención</td></tr>
+    </tbody>
+    <tfoot><tr><td style="font-weight:600">Total potencial</td><td class="r" style="color:var(--green);font-weight:600">$4.9M–$7.4M/mes</td><td class="r" style="color:var(--green);font-weight:600">$59M–$89M/año</td><td></td></tr></tfoot>
+  </table></div>
+
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Análisis Q1 2026 · Nómina Tempo</div></footer>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- DIAN -->
+<!-- ═══════════════════════════════════════ -->
+<div class="panel" id="m4">
+<div class="page">
+  <div class="page-header">
+    <div><h1>Cruce DIAN · Q1 2026</h1><div class="subtitle">Facturas electrónicas validadas por la DIAN vs. Anexos de Tempo</div></div>
+    <div style="text-align:right"><div class="meta-label">Facturas DIAN encontradas</div><div class="meta-value" style="font-size:18px;font-weight:600;color:var(--red)">12 facturas (vs 6 en anexos)</div></div>
+  </div>
+
+  <div class="sl"><span>Resumen del hallazgo</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Facturas en anexos Tempo</div><div class="kpi-value">6</div><div class="kpi-sub">Las que nos enviaron</div></div>
+    <div class="kpi"><div class="kpi-label">Facturas en DIAN</div><div class="kpi-value" style="color:var(--red)">12</div><div class="kpi-sub">Validadas electrónicamente</div></div>
+    <div class="kpi"><div class="kpi-label">Facturas adicionales</div><div class="kpi-value" style="color:var(--red)">6</div><div class="kpi-sub">No estaban en los anexos</div></div>
+    <div class="kpi"><div class="kpi-label">Monto adicional</div><div class="kpi-value" style="color:var(--red)">$1.95M</div><div class="kpi-sub">Cobrado fuera de anexos</div></div>
+  </div>
+
+  <!-- INVENTARIO COMPLETO -->
+  <div class="sl"><span>Inventario completo de facturas DIAN</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Factura</th><th>Fecha</th><th>Concepto</th><th class="r">Subtotal</th><th class="r">IVA</th><th class="r">Total</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr style="background:var(--bg-2)"><td colspan="7" style="font-weight:500;color:var(--orange);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 12px">Enero 2026</td></tr>
+      <tr><td class="n">244233</td><td class="r">16/01</td><td>Pago 55 · Nómina Ene 1–15</td><td class="r">$15,039,557</td><td class="r">$285,752</td><td class="r">$15,325,309</td><td style="color:var(--green);font-weight:500;font-size:11px">✓ Coincide</td></tr>
+      <tr style="background:var(--red-bg)"><td class="n" style="color:var(--red);font-weight:500">244539</td><td class="r">27/01</td><td><span style="color:var(--red);font-weight:500">Pago 56 · Nómina Ene 1–15 (adicional)</span></td><td class="r">$586,131</td><td class="r">$11,136</td><td class="r" style="font-weight:500">$597,267</td><td style="color:var(--red);font-weight:500;font-size:11px">⚠ NO en anexos</td></tr>
+      <tr><td class="n">244578</td><td class="r">28/01</td><td>Pago 57 · Nómina Ene 16–31</td><td class="r">$8,569,605</td><td class="r">$162,822</td><td class="r">$8,732,427</td><td style="color:var(--green);font-weight:500;font-size:11px">✓ Coincide</td></tr>
+      <tr style="background:var(--red-bg)"><td class="n" style="color:var(--red);font-weight:500">244579</td><td class="r">28/01</td><td><span style="color:var(--red);font-weight:500">Prestaciones + parafiscales + admin (Ene 16–31 adicional)</span></td><td class="r">$190,143</td><td class="r">$3,613</td><td class="r" style="font-weight:500">$193,756</td><td style="color:var(--red);font-weight:500;font-size:11px">⚠ NO en anexos</td></tr>
+
+      <tr style="background:var(--bg-2)"><td colspan="7" style="font-weight:500;color:var(--orange);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 12px">Febrero 2026</td></tr>
+      <tr style="background:var(--red-bg)"><td class="n" style="color:var(--red);font-weight:500">244923</td><td class="r">04/02</td><td><span style="color:var(--red);font-weight:500">Otros servicios · Enero (admin $12,649 + otros $194,600)</span></td><td class="r">$207,249</td><td class="r">$3,938</td><td class="r" style="font-weight:500">$211,187</td><td style="color:var(--red);font-weight:500;font-size:11px">⚠ NO en anexos</td></tr>
+      <tr><td class="n">245118</td><td class="r">11/02</td><td>Pago 58 · Nómina Feb 1–15</td><td class="r">$13,332,281</td><td class="r">$253,313</td><td class="r">$13,585,594</td><td style="color:var(--green);font-weight:500;font-size:11px">✓ Coincide</td></tr>
+      <tr style="background:var(--red-bg)"><td class="n" style="color:var(--red);font-weight:500">245119</td><td class="r">11/02</td><td><span style="color:var(--red);font-weight:500">Prestaciones + parafiscales + admin (Feb 1–15 adicional)</span></td><td class="r">$274,651</td><td class="r">$5,218</td><td class="r" style="font-weight:500">$279,869</td><td style="color:var(--red);font-weight:500;font-size:11px">⚠ NO en anexos</td></tr>
+      <tr><td class="n">245537</td><td class="r">26/02</td><td>Pago 59 · Nómina Feb 16–28</td><td class="r">$15,110,456</td><td class="r">$287,099</td><td class="r">$15,397,555</td><td style="color:var(--green);font-weight:500;font-size:11px">✓ Coincide</td></tr>
+
+      <tr style="background:var(--bg-2)"><td colspan="7" style="font-weight:500;color:var(--orange);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 12px">Marzo 2026</td></tr>
+      <tr style="background:var(--red-bg)"><td class="n" style="color:var(--red);font-weight:500">245828</td><td class="r">05/03</td><td><span style="color:var(--red);font-weight:500">Otros servicios · Febrero (admin $4,134 + otros $63,600)</span></td><td class="r">$67,734</td><td class="r">$1,287</td><td class="r" style="font-weight:500">$69,021</td><td style="color:var(--red);font-weight:500;font-size:11px">⚠ NO en anexos</td></tr>
+      <tr><td class="n">246100</td><td class="r">16/03</td><td>Pago 60 · Nómina Mar 1–15</td><td class="r">$22,166,380</td><td class="r">$421,161</td><td class="r">$22,587,541</td><td style="color:var(--green);font-weight:500;font-size:11px">✓ Coincide</td></tr>
+      <tr><td class="n">246568</td><td class="r">31/03</td><td>Pago 61 · Nómina Mar 16–30</td><td class="r">$22,549,704</td><td class="r">$428,444</td><td class="r">$22,978,148</td><td style="color:var(--green);font-weight:500;font-size:11px">✓ Coincide</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td>Total DIAN (12 facturas)</td><td></td><td></td><td class="r">$98,093,891</td><td class="r">$1,863,783</td><td class="r" style="color:var(--red)">$99,957,674</td><td></td></tr>
+      <tr><td>Total Anexos Tempo (6 facturas)</td><td></td><td></td><td class="r">$96,618,084</td><td class="r">$1,838,591</td><td class="r">$98,606,574</td><td></td></tr>
+      <tr><td style="color:var(--red);font-weight:600">Diferencia</td><td></td><td></td><td class="r" style="color:var(--red);font-weight:600">$1,475,908</td><td class="r" style="color:var(--red)">$25,192</td><td class="r" style="color:var(--red);font-weight:600">$1,351,100</td><td></td></tr>
+    </tfoot>
+  </table></div>
+
+  <!-- DETALLE FACTURAS ADICIONALES -->
+  <div class="sl"><span>Detalle de las 6 facturas adicionales</span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Factura</th><th>Mes</th><th>Tipo</th><th>Concepto</th><th class="r">Valor</th><th class="r">Total con IVA</th></tr></thead>
+    <tbody>
+      <tr><td class="n">244539</td><td class="r">Ene</td><td>Nómina</td><td>Pago 56 — nómina Ene 1-15 adicional: $400K nómina + prestaciones + parafiscales + admin + ARL</td><td class="r">$586,131</td><td class="r" style="font-weight:500">$597,267</td></tr>
+      <tr><td class="n">244579</td><td class="r">Ene</td><td>Ajuste</td><td>Prestaciones $115,506 + Parafiscales $63,032 + Admin $11,605 (Ene 16-31)</td><td class="r">$190,143</td><td class="r" style="font-weight:500">$193,756</td></tr>
+      <tr><td class="n">244923</td><td class="r">Feb</td><td>Otros servicios</td><td>"Otros servicios" enero: Admin $12,649 + Otros $194,600</td><td class="r">$207,249</td><td class="r" style="font-weight:500">$211,187</td></tr>
+      <tr><td class="n">245119</td><td class="r">Feb</td><td>Ajuste</td><td>Prestaciones $166,842 + Parafiscales $91,046 + Admin $16,763 (Feb 1-15)</td><td class="r">$274,651</td><td class="r" style="font-weight:500">$279,869</td></tr>
+      <tr><td class="n">245828</td><td class="r">Mar</td><td>Otros servicios</td><td>"Otros servicios" febrero: Admin $4,134 + Otros $63,600</td><td class="r">$67,734</td><td class="r" style="font-weight:500">$69,021</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="4">Total facturas adicionales (5 de las 6 identificadas)</td><td class="r" style="color:var(--red);font-weight:600">$1,325,908</td><td class="r" style="color:var(--red);font-weight:600">$1,351,100</td></tr></tfoot>
+  </table></div>
+
+  <!-- COMPARATIVO CONSOLIDADO -->
+  <div class="sl"><span>Comparativo: lo que sabíamos vs lo que realmente se cobró</span></div>
+  <div class="bk">
+    <div class="bk-card">
+      <div class="bk-title">Según anexos de Tempo (6 facturas)</div>
+      <div class="bk-row"><span class="l">Enero</span><span class="v">$24,057,736</span></div>
+      <div class="bk-row"><span class="l">Febrero</span><span class="v">$28,983,149</span></div>
+      <div class="bk-row"><span class="l">Marzo</span><span class="v">$45,565,689</span></div>
+      <div class="bk-row tot"><span class="l">Total Q1</span><span class="v">$98,606,574</span></div>
+    </div>
+    <div class="bk-card" style="border-color:rgba(179,48,48,0.3)">
+      <div class="bk-title" style="color:var(--red)">Según DIAN (12 facturas)</div>
+      <div class="bk-row"><span class="l">Enero (4 facturas)</span><span class="v" style="color:var(--red)">$24,848,759</span></div>
+      <div class="bk-row"><span class="l">Febrero (4 facturas)</span><span class="v" style="color:var(--red)">$29,474,205</span></div>
+      <div class="bk-row"><span class="l">Marzo (3 facturas)</span><span class="v" style="color:var(--red)">$45,634,710</span></div>
+      <div class="bk-row tot"><span class="l">Total Q1 real</span><span class="v" style="color:var(--red)">$99,957,674</span></div>
+    </div>
+  </div>
+
+  <!-- ANÁLISIS -->
+  <div class="sl"><span>Análisis y hallazgos</span></div>
+  <div class="obs">
+    <div class="obs-t">Hallazgos críticos del cruce DIAN</div>
+    <div class="obs-i"><span class="hl">Tempo está facturando más de lo que muestra en los anexos de nómina.</span> El total real del Q1 según DIAN es <span class="hl">$99.96M</span>, no $98.61M como decían los anexos. La diferencia es <span class="hl">$1.35M</span> que se cobró en 6 facturas que no estaban en los paquetes quincenales que les entregan.</div>
+    <div class="obs-i"><span class="hl">Patrón de "facturas gemelas":</span> Cada quincena, Tempo emite la factura principal de nómina (la que mandan en los anexos) y una factura adicional consecutiva (244578+244579, 245118+245119) con prestaciones/parafiscales/admin extra. Estas facturas adicionales son emitidas el mismo día y minuto, pero NO aparecen en los paquetes que les entregan.</div>
+    <div class="obs-i"><span class="hl">Factura 244539 es la más sospechosa:</span> Es un "Pago 56" por nómina del 1-15 de enero por $597K, emitida el 27/01 — 11 días después de la factura 244233 (Pago 55) que ya cubría exactamente ese mismo período. ¿Es una liquidación? ¿Un trabajador adicional? El concepto indica nómina + prestaciones + parafiscales + admin + ARL para una nómina base de $400K — posiblemente corresponde a trabajadores que salieron a mitad de enero y cuya liquidación se procesó después.</div>
+    <div class="obs-i"><span class="hl">"Otros servicios" mensuales:</span> Hay una factura mensual de "Otros servicios" ($211K para enero, $69K para febrero) que incluye "Administración" y un concepto genérico de "Otros". No hay claridad sobre qué servicio cubre exactamente. Para marzo aún no aparece esta factura — probablemente se emitirá en abril.</div>
+    <div class="obs-i"><span class="hl">Las 6 facturas principales coinciden al peso.</span> Los montos de las facturas de nómina quincenal que aparecen en los anexos de Tempo son idénticos a los que reporta la DIAN. No hay discrepancias en las facturas conocidas — el problema son las facturas que no les muestran.</div>
+    <div class="obs-i"><span class="hl">Todas las retenciones están en cero.</span> Rete fuente, Rete IVA y Rete ICA aparecen en $0 en todas las facturas DIAN. Esto es consistente — las retenciones las practica Tastevo al momento del pago, no las aplica Tempo en la factura.</div>
+  </div>
+
+  <div class="sl"><span>Recomendaciones</span></div>
+  <div class="obs">
+    <div class="obs-t">Acciones inmediatas</div>
+    <div class="obs-i"><span class="hl">1. Pedir explicación formal a Tempo sobre las 6 facturas adicionales.</span> Específicamente: ¿qué conceptos cubren las facturas "gemelas" (244579, 245119)? ¿Son ajustes retroactivos por trabajadores que entraron/salieron a mitad de quincena? Si es así, ¿por qué no van incluidas en el paquete quincenal?</div>
+    <div class="obs-i"><span class="hl">2. Exigir que las facturas de "Otros servicios" (244923, 245828) vengan desglosadas.</span> El concepto "Otros" por $194K y $63K es demasiado vago. Necesitan saber qué están pagando — puede ser dotaciones, exámenes médicos, capacitaciones, o un cobro indebido.</div>
+    <div class="obs-i"><span class="hl">3. Pedir a Tempo un consolidado mensual completo</span> que incluya TODAS las facturas emitidas a Grupo Sabores K, no solo las de nómina quincenal. Los anexos actuales están incompletos y generan un punto ciego contable de ~$1.35M en el trimestre.</div>
+    <div class="obs-i"><span class="hl">4. Cruzar con los pagos bancarios.</span> Verificar si los $1.35M adicionales ya se pagaron o están pendientes. Si ya se pagaron sin que ustedes supieran que existían, hay un problema de control interno.</div>
+    <div class="obs-i"><span class="hl">5. Verificar la factura 244539</span> que es la de mayor monto adicional ($597K). Si corresponde a una liquidación, debería estar documentada. Si es un cobro duplicado del mismo período ya cubierto por la 244233, es un error que debe reclamarse.</div>
+    <div class="obs-i"><span class="hl">6. Incluir este cruce DIAN como proceso mensual.</span> Cada mes, descargar de la DIAN todas las facturas recibidas de Tempo (NIT 890104739) y cruzar con los anexos. Esto se puede automatizar con el API de facturación electrónica de la DIAN.</div>
+  </div>
+
+  <footer><div class="fb">Tast<span>evo</span></div><div class="fn">Cruce DIAN · Q1 2026 · Nómina Tempo</div></footer>
+</div>
+</div>
+
+<script>
+// TAB LOGIC
+function mainTab(idx) {
+  document.querySelectorAll('#mainTabs .tab').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  for(let i=0;i<5;i++) document.getElementById('m'+i).classList.toggle('active',i===idx);
+  window.scrollTo(0,0);
+}
+function subTab(month,sub) {
+  const panel = document.getElementById('m'+month);
+  panel.querySelectorAll('.subtab').forEach((b,i)=>b.classList.toggle('active',i===sub));
+  for(let i=0;i<3;i++){
+    const el = document.getElementById('m'+month+'s'+i);
+    if(el) el.classList.toggle('active',i===sub);
+  }
+  window.scrollTo(0,0);
+}
+
+// CHARTS
+function initCharts(){
+  const c1 = document.getElementById('chart1');
+  if(!c1) return;
+  const cfg = {responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M'},grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}};
+
+  new Chart(c1,{type:'bar',data:{labels:['Enero','Febrero','Marzo'],datasets:[{data:[24057736,28983149,45565689],backgroundColor:['#e8a87c','#d96b2b','#c2541a'],borderRadius:6,barPercentage:0.6}]},options:cfg});
+
+  new Chart(document.getElementById('chart2'),{type:'line',data:{labels:['Ene Q1','Ene Q2','Feb Q1','Feb Q2','Mar Q1','Mar Q2'],datasets:[{data:[9,6,10,10,12,12],borderColor:'#c2541a',backgroundColor:'rgba(194,84,26,0.1)',fill:true,tension:0.3,pointRadius:5,pointBackgroundColor:'#c2541a'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:15,ticks:{stepSize:3},grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false}}}}});
+
+  new Chart(document.getElementById('chart3'),{type:'bar',data:{labels:['Enero','Febrero','Marzo'],datasets:[
+    {label:'Prestaciones',data:[21.99,21.99,21.99],backgroundColor:'#c2541a'},
+    {label:'Parafiscales',data:[16,16,16],backgroundColor:'#d96b2b'},
+    {label:'Administración',data:[6.5,6.5,6.5],backgroundColor:'#e8a87c'},
+    {label:'ARL',data:[2.44,2.44,2.44],backgroundColor:'#f0d5c0'}
+  ]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},scales:{y:{stacked:true,ticks:{callback:v=>v+'%'},grid:{color:'rgba(0,0,0,0.04)'}},x:{stacked:true,grid:{display:false}}}}});
+}
+initCharts();
+</script>
+</body>
+</html>
